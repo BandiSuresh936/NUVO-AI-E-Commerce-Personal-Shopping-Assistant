@@ -1,42 +1,166 @@
 const { useState, useEffect, useRef, useMemo } = React;
 
 /* ---------------- catalog ---------------- */
-const PRODUCTS = [
-  { id: 1, title: "AirWave Pro Earbuds", category: "Electronics", price: 3499, mrp: 4499, rating: 4.5, ratingCount: 812, tagline: "Active noise cancelling, 30h battery", desc: "True wireless earbuds with adaptive ANC, a 30-hour total battery life and a pocketable charging case. Tuned for clear calls and deep bass.", icon: "headphones", hue: 18 },
-  { id: 2, title: "PulseFit Smart Band", category: "Electronics", price: 1899, mrp: 2399, rating: 4.2, ratingCount: 540, tagline: "Heart rate, sleep & 10-day battery", desc: "Track heart rate, sleep stages and 20+ workouts on a crisp AMOLED display that lasts up to 10 days on a single charge.", icon: "band", hue: 200 },
-  { id: 3, title: "Orbit Mini Speaker", category: "Electronics", price: 1599, mrp: null, rating: 4.4, ratingCount: 301, tagline: "Pocket-sized, 12h playtime, IPX7", desc: "A palm-sized Bluetooth speaker with surprisingly big sound, IPX7 waterproofing and 12 hours of playtime for trips and showers alike.", icon: "speaker", hue: 260 },
-  { id: 4, title: "SwiftCharge 65W GaN", category: "Electronics", price: 1299, mrp: 1699, rating: 4.6, ratingCount: 918, tagline: "Charges laptop & phone together", desc: "A compact GaN charger with two ports fast enough to top up a laptop and a phone at the same time, without the usual brick-sized bulk.", icon: "charger", hue: 30 },
-  { id: 5, title: "Keystroke Mechanical Keyboard", category: "Electronics", price: 3299, mrp: null, rating: 4.7, ratingCount: 276, tagline: "Hot-swappable, tactile switches", desc: "A compact 75% mechanical keyboard with hot-swappable switches, per-key backlight and a machined aluminium frame for daily typing.", icon: "keyboard", hue: 210 },
-  { id: 6, title: "Hushtone ANC Headphones", category: "Electronics", price: 5499, mrp: 6999, rating: 4.6, ratingCount: 455, tagline: "Studio comfort, 40h battery", desc: "Over-ear headphones with plush memory-foam cushions, adjustable noise cancelling and 40 hours of battery for long flights and workdays.", icon: "headband", hue: 250 },
-
-  { id: 7, title: "Indigo Wash Denim Jacket", category: "Fashion", price: 2199, mrp: 2799, rating: 4.3, ratingCount: 189, tagline: "Classic fit, stonewashed cotton", desc: "A timeless denim jacket in a stonewashed indigo, cut for a relaxed classic fit that layers well over tees and shirts alike.", icon: "jacket", hue: 214 },
-  { id: 8, title: "Oversized Cotton Tee", category: "Fashion", price: 799, mrp: 999, rating: 4.1, ratingCount: 402, tagline: "Heavyweight 220gsm cotton", desc: "A boxy, oversized tee in heavyweight 220gsm cotton that holds its shape wash after wash — a wardrobe staple in six colourways.", icon: "tee", hue: 350 },
-  { id: 9, title: "Linen Summer Shirt", category: "Fashion", price: 1699, mrp: null, rating: 4.4, ratingCount: 233, tagline: "Breathable pure linen", desc: "Cut from pure linen for warm-weather breathability, with a relaxed collar and mother-of-pearl buttons for an easy, elevated look.", icon: "shirt", hue: 45 },
-  { id: 10, title: "Tapered Fit Chinos", category: "Fashion", price: 1499, mrp: 1899, rating: 4.2, ratingCount: 310, tagline: "Stretch cotton, all-day comfort", desc: "A tapered chino in stretch cotton twill that moves with you — smart enough for the office, comfortable enough for everything else.", icon: "pants", hue: 95 },
-  { id: 11, title: "Merino Blend Sweater", category: "Fashion", price: 2599, mrp: 3199, rating: 4.6, ratingCount: 168, tagline: "Soft merino wool blend", desc: "A crewneck sweater in a soft merino wool blend, fine-gauge knit for warmth without bulk under a jacket.", icon: "sweater", hue: 20 },
-  { id: 12, title: "TrailRunner Sneakers", category: "Fashion", price: 2999, mrp: 3799, rating: 4.5, ratingCount: 526, tagline: "Lightweight cushioned sole", desc: "A lightweight running sneaker with a responsive cushioned sole and breathable knit upper, built for daily miles or daily errands.", icon: "shoe", hue: 355 },
-
-  { id: 13, title: "Terra Ceramic Table Lamp", category: "Home & Living", price: 1899, mrp: null, rating: 4.5, ratingCount: 142, tagline: "Warm glow, handcrafted base", desc: "A handcrafted ceramic table lamp with a warm linen shade, casting a soft glow that suits a reading nook or bedside table.", icon: "lamp", hue: 28 },
-  { id: 14, title: "Acacia Cutting Board Set", category: "Home & Living", price: 1299, mrp: 1599, rating: 4.6, ratingCount: 198, tagline: "3-piece solid acacia wood", desc: "A set of three solid acacia wood boards in graduated sizes, finished with food-safe oil and a built-in juice groove.", icon: "board", hue: 32 },
-  { id: 15, title: "Amber Soy Candle", category: "Home & Living", price: 599, mrp: 799, rating: 4.4, ratingCount: 264, tagline: "45h burn, sandalwood & amber", desc: "A hand-poured soy candle in a reusable amber jar, scented with sandalwood and warm amber for a 45-hour clean burn.", icon: "candle", hue: 15 },
-  { id: 16, title: "Cloudknit Throw Blanket", category: "Home & Living", price: 1499, mrp: null, rating: 4.7, ratingCount: 331, tagline: "Chunky knit, ultra soft", desc: "An oversized chunky-knit throw in brushed yarn, soft enough for movie nights and substantial enough to double as decor.", icon: "blanket", hue: 205 },
-  { id: 17, title: "Stoneware Mug Set of 4", category: "Home & Living", price: 999, mrp: 1299, rating: 4.5, ratingCount: 176, tagline: "Reactive glaze, dishwasher safe", desc: "Four stoneware mugs finished in a reactive glaze so every piece is subtly one-of-a-kind, safe for dishwasher and microwave.", icon: "mug", hue: 170 },
-  { id: 18, title: "Woven Seagrass Basket", category: "Home & Living", price: 1099, mrp: null, rating: 4.3, ratingCount: 121, tagline: "Handwoven storage, two sizes", desc: "A handwoven seagrass basket that tidies blankets, toys or plants — sturdy enough for daily use, good-looking enough to leave out.", icon: "basket", hue: 40 },
-
-  { id: 19, title: "Heritage Leather Wallet", category: "Accessories", price: 1199, mrp: 1499, rating: 4.6, ratingCount: 289, tagline: "Full-grain leather, slim fit", desc: "A slim bifold wallet in full-grain leather that develops a rich patina with age, with six card slots and a hidden note pocket.", icon: "wallet", hue: 25 },
-  { id: 20, title: "Meridian Minimalist Watch", category: "Accessories", price: 3999, mrp: 4999, rating: 4.7, ratingCount: 402, tagline: "Sapphire glass, 5ATM", desc: "A minimalist watch with a sapphire-coated face, stainless mesh strap and 5ATM water resistance for everyday wear.", icon: "watch", hue: 45 },
-  { id: 21, title: "Horizon Aviator Sunglasses", category: "Accessories", price: 1399, mrp: null, rating: 4.4, ratingCount: 233, tagline: "Polarized, UV400 protection", desc: "Classic aviator sunglasses with polarized, UV400-rated lenses set in a lightweight metal frame that suits most face shapes.", icon: "sunglasses", hue: 205 },
-  { id: 22, title: "Canvas Weekender Tote", category: "Accessories", price: 1099, mrp: 1399, rating: 4.5, ratingCount: 197, tagline: "Heavy canvas, leather trim", desc: "A roomy canvas tote with leather trim and reinforced handles, equally at home at the market or carrying a laptop to work.", icon: "tote", hue: 100 },
-  { id: 23, title: "Luna Silver Hoop Earrings", category: "Accessories", price: 899, mrp: 1099, rating: 4.6, ratingCount: 164, tagline: "925 sterling silver", desc: "Lightweight hoops in 925 sterling silver with a hammered texture that catches the light — an easy everyday upgrade.", icon: "earring", hue: 220 },
-  { id: 24, title: "Woven Leather Belt", category: "Accessories", price: 999, mrp: null, rating: 4.3, ratingCount: 112, tagline: "Hand-woven, brass buckle", desc: "A hand-woven leather belt with a solid brass buckle, flexible enough for daily wear and built to outlast the trend cycle.", icon: "belt", hue: 30 },
-];
-
-const CATEGORIES = ["All", "Electronics", "Fashion", "Home & Living", "Accessories"];
+const PRODUCTS = window.NUVO_PRODUCTS;
+const PRODUCTS_KEY = "nuvo_products_v1";
 const BRAND = "NUVO";
 const ASSISTANT_NAME = "Nova";
+const API_BASE = String(window.NUVO_API_BASE || "http://127.0.0.1:8001/api").replace(/\/+$/, "");
+if (!Array.isArray(PRODUCTS)) throw new Error("The NUVO product catalog is unavailable.");
+
+async function apiRequest(path, { token, ...options } = {}) {
+  const headers = { "Content-Type": "application/json", ...options.headers };
+  if (token) headers["X-Auth-Token"] = token;
+  const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  let data = {};
+  try {
+    data = await response.json();
+  } catch (error) {
+    throw new Error(`The server returned an invalid response (${response.status}).`);
+  }
+  if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+  return data;
+}
+
+function normalizeLocalProduct(record) {
+  const title = String(record.title || "");
+  const existing = PRODUCTS.find(product => String(product.id) === String(record.id))
+    || PRODUCTS.find(product => product.title.toLowerCase() === title.toLowerCase());
+  const category = String(record.category || existing?.category || "Other");
+  const description = String(record.desc || record.description || existing?.desc || "");
+  const categoryIcon = {
+    Electronics: "headphones",
+    Fashion: "shirt",
+    "Home & Living": "lamp",
+    Accessories: "wallet",
+  };
+  const categoryHue = { Electronics: 212, Fashion: 350, "Home & Living": 28, Accessories: 32 };
+  return {
+    ...existing,
+    ...record,
+    id: record.id ?? existing?.id ?? `local-${Date.now()}`,
+    title,
+    category,
+    price: Number(record.price ?? existing?.price ?? 0),
+    mrp: record.mrp ?? existing?.mrp ?? null,
+    rating: Number(record.rating ?? existing?.rating ?? 0),
+    ratingCount: Number(record.ratingCount ?? existing?.ratingCount ?? 0),
+    tagline: String(record.tagline || existing?.tagline || description),
+    desc: description,
+    icon: record.icon || existing?.icon || categoryIcon[category] || "board",
+    hue: Number(record.hue || existing?.hue || categoryHue[category] || 32),
+    image: record.image || existing?.image || "",
+    is_active: record.is_active !== false,
+  };
+}
+
+function loadLocalProducts() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || "[]");
+    if (!Array.isArray(saved)) return PRODUCTS.filter(product => product.is_active !== false);
+    const baseProducts = PRODUCTS.map(product => {
+      const savedProduct = saved.find(candidate => String(candidate.id) === String(product.id));
+      return savedProduct ? normalizeLocalProduct({ ...product, ...savedProduct }) : product;
+    });
+    const addedProducts = saved
+      .filter(product => !PRODUCTS.some(candidate => String(candidate.id) === String(product.id)))
+      .map(normalizeLocalProduct);
+    return [...baseProducts, ...addedProducts].filter(product => product.is_active !== false);
+  } catch (error) {
+    console.error("Could not load local product changes:", error);
+    return PRODUCTS.filter(product => product.is_active !== false);
+  }
+}
+
+function readStoredArray(key, fallback) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || "null");
+    return Array.isArray(saved) ? saved : fallback;
+  } catch (error) {
+    console.error(`Could not load ${key}:`, error);
+    return fallback;
+  }
+}
 
 function formatINR(n) {
   return "\u20B9" + Number(n).toLocaleString("en-IN");
+}
+
+function CursorFollower() {
+  const cursorRef = useRef(null);
+
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const cursor = cursorRef.current;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let animationFrame = 0;
+    let visible = false;
+
+    function animate() {
+      currentX += (targetX - currentX) * 0.24;
+      currentY += (targetY - currentY) * 0.24;
+      cursor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+
+      if (Math.abs(targetX - currentX) > 0.1 || Math.abs(targetY - currentY) > 0.1) {
+        animationFrame = window.requestAnimationFrame(animate);
+      } else {
+        currentX = targetX;
+        currentY = targetY;
+        cursor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+        animationFrame = 0;
+      }
+    }
+
+    function handlePointerMove(event) {
+      targetX = event.clientX;
+      targetY = event.clientY;
+
+      if (!visible) {
+        currentX = targetX;
+        currentY = targetY;
+        cursor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+        cursor.classList.add("is-visible");
+        visible = true;
+      }
+
+      if (!animationFrame) animationFrame = window.requestAnimationFrame(animate);
+    }
+
+    function handlePointerLeave() {
+      cursor.classList.remove("is-visible");
+      cursor.classList.remove("is-pressed");
+      visible = false;
+    }
+
+    function handlePointerDown() {
+      cursor.classList.add("is-pressed");
+    }
+
+    function handlePointerUp() {
+      cursor.classList.remove("is-pressed");
+    }
+
+    document.addEventListener("pointermove", handlePointerMove, { passive: true });
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("pointerup", handlePointerUp);
+    document.addEventListener("pointercancel", handlePointerUp);
+    document.documentElement.addEventListener("pointerleave", handlePointerLeave);
+
+    return () => {
+      document.removeEventListener("pointermove", handlePointerMove);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("pointerup", handlePointerUp);
+      document.removeEventListener("pointercancel", handlePointerUp);
+      document.documentElement.removeEventListener("pointerleave", handlePointerLeave);
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+    };
+  }, []);
+
+  return <div ref={cursorRef} className="cursor-trail" aria-hidden="true"><span /></div>;
 }
 
 /* ---------------- icons ---------------- */
@@ -98,14 +222,14 @@ const PRODUCT_IMAGES = {
   belt: "https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=900&q=82",
 };
 
-function ProductMedia({ product, className }) {
+function ProductMedia({ product, className, decorative = false }) {
   return (
-    <div className={className} style={mediaStyle(product)}>
+    <div className={className} style={mediaStyle(product)} aria-hidden={decorative || undefined}>
       <ProductIcon icon={product.icon} />
       <img
         className="product-image"
-        src={PRODUCT_IMAGES[product.icon]}
-        alt={product.title}
+        src={product.image || PRODUCT_IMAGES[product.icon]}
+        alt={decorative ? "" : product.title}
         loading="lazy"
         onError={event => { event.currentTarget.style.display = "none"; }}
       />
@@ -121,21 +245,26 @@ const HUE_ACCENTS = {
 };
 
 function mediaStyle(product) {
-  const h = product.hue;
+  const h = product.hue || 32;
   return { background: `linear-gradient(150deg, hsl(${h} 55% 46%), hsl(${(h + 35) % 360} 55% 34%))` };
 }
 
 /* ---------------- App ---------------- */
 function App() {
+  const [products, setProducts] = useState(loadLocalProducts);
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [sortBy, setSortBy] = useState("relevance");
-  const [theme, setTheme] = useState(() => {
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [authMode, setAuthMode] = useState("login");
+  const [authForm, setAuthForm] = useState({ name: "", email: "", phone: "", password: "" });
+  const [authUser, setAuthUser] = useState(() => {
     try {
-      const saved = window.localStorage.getItem("nuvo_theme_v1");
-      return saved || "light";
+      const saved = window.localStorage.getItem("nuvo_customer_session_v1");
+      const user = saved ? JSON.parse(saved) : null;
+      return user?.token ? user : null;
     } catch (e) {
-      return "light";
+      return null;
     }
   });
   const [wishlist, setWishlist] = useState(() => {
@@ -146,53 +275,63 @@ function App() {
       return [];
     }
   });
+  const [wishlistOpen, setWishlistOpen] = useState(false);
   const [cart, setCart] = useState([]);
   const cartRef = useRef([]);
   const [selectedId, setSelectedId] = useState(null);
   const [modalQty, setModalQty] = useState(1);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutStep, setCheckoutStep] = useState(null); // null | shipping | payment | review | done
-  const [shipping, setShipping] = useState({ name: "Priya Sharma", address: "221B Residency Road", city: "Bengaluru", state: "Karnataka", pincode: "560025", phone: "9876543210" });
+  const [shipping, setShipping] = useState({ name: "Priya Sharma", email: "priya@example.com", address: "221B Residency Road", city: "Bengaluru", state: "Karnataka", pincode: "560025", phone: "9876543210" });
   const [payment, setPayment] = useState({ name: "Priya Sharma", number: "4111 1111 1111 1111", expiry: "12/28", cvv: "123" });
   const [orderId, setOrderId] = useState("");
+  const [notificationStatusMessage, setNotificationStatusMessage] = useState("");
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [addedFlash, setAddedFlash] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState("card");
   const [upiId, setUpiId] = useState("priya@okhdfc");
   const [priceFilter, setPriceFilter] = useState("all");
   const [minRating, setMinRating] = useState(0);
 
-  const [orders, setOrders] = useState([]);
-  const [notifications, setNotifications] = useState([
-    { id: "welcome", text: "Welcome to NUVO! Enjoy free delivery on orders over ₹2,000.", time: "Just now", read: false }
-  ]);
+  const [orders, setOrders] = useState(() => readStoredArray("nuvo_orders_v1", []));
+  const [trackingError, setTrackingError] = useState("");
+  const [notifications, setNotifications] = useState(() => {
+    const saved = readStoredArray("nuvo_notifs_v1", []);
+    return saved.length ? saved : [
+      { id: "welcome", text: "Welcome to NUVO! Enjoy free delivery on orders over ₹2,000.", time: "Just now", read: false }
+    ];
+  });
   const [notifOpen, setNotifOpen] = useState(false);
   const [ordersOpen, setOrdersOpen] = useState(false);
-  const dbRef = useRef(null);
-  const userRef = useRef(null);
-  const downloadsRef = useRef(null);
-  const uidRef = useRef(null);
 
   const [chatOpen, setChatOpen] = useState(false);
   const [chatMessages, setChatMessages] = useState([
     { role: "assistant", content: `Hi, I'm ${ASSISTANT_NAME} 👋 Tell me what you're shopping for — a budget, an occasion, or a product name — and I'll find it and can add it to your cart.` }
   ]);
   const [chatInput, setChatInput] = useState("");
-  const [chatLoading, setChatLoading] = useState(false);
   const [chatSolved, setChatSolved] = useState(false);
-  const sampleRef = useRef(null);
-  const sampleReady = useRef(false);
+  const [toast, setToast] = useState(null);
   const chatBodyRef = useRef(null);
+  const accountOrders = authUser
+    ? orders.filter(order => order.customer_email === authUser.email || order.shipping?.email === authUser.email)
+    : [];
 
   useEffect(() => { cartRef.current = cart; }, [cart]);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try { window.localStorage.setItem("nuvo_theme_v1", theme); } catch (e) { /* ignore */ }
-  }, [theme]);
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   useEffect(() => {
     try { window.localStorage.setItem("nuvo_wishlist_v1", JSON.stringify(wishlist)); } catch (e) { /* ignore */ }
   }, [wishlist]);
+
+  useEffect(() => {
+    if (!authUser) return;
+    try { window.localStorage.setItem("nuvo_customer_session_v1", JSON.stringify(authUser)); } catch (e) { /* ignore */ }
+  }, [authUser]);
 
   // restore cart from localStorage (per-viewer convenience only)
   useEffect(() => {
@@ -208,71 +347,71 @@ function App() {
     try { window.localStorage.setItem("nuvo_cart_v1", JSON.stringify(cart)); } catch (e) { /* ignore */ }
   }, [cart]);
 
-  const loadedRef = useRef(false);
-
-  // acquire capabilities (AI chat, persistent store, user id, file download)
   useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        if (window.claude && window.claude.use) {
-          const [s, d, u, dl] = await Promise.all([
-            window.claude.use("sample"),
-            window.claude.use("db"),
-            window.claude.use("user"),
-            window.claude.use("downloads"),
-          ]);
-          if (!mounted) return;
-          sampleRef.current = s; sampleReady.current = !!s;
-          dbRef.current = d; userRef.current = u; downloadsRef.current = dl;
-          if (d && u) {
-            try {
-              const uid = await u.id();
-              if (uid) {
-                uidRef.current = uid;
-                const snap = await d.doc("data/users/" + uid + "/state").get();
-                if (snap.exists) {
-                  const data = snap.data() || {};
-                  if (Array.isArray(data.orders)) setOrders(data.orders);
-                  if (Array.isArray(data.notifications) && data.notifications.length) setNotifications(data.notifications);
-                  loadedRef.current = true;
-                  return;
-                }
-              }
-            } catch (e) { /* fall through to localStorage below */ }
-          }
-        }
-      } catch (e) { /* capabilities unavailable in this preview */ }
-      try {
-        const savedOrders = window.localStorage.getItem("nuvo_orders_v1");
-        if (savedOrders) setOrders(JSON.parse(savedOrders));
-        const savedNotifs = window.localStorage.getItem("nuvo_notifs_v1");
-        if (savedNotifs) { const parsed = JSON.parse(savedNotifs); if (parsed.length) setNotifications(parsed); }
-      } catch (e) { /* ignore */ }
-      loadedRef.current = true;
-    })();
-    return () => { mounted = false; };
-  }, []);
-
-  // persist orders + notifications: real backend (db) when available, localStorage otherwise
-  useEffect(() => {
-    if (!loadedRef.current) return;
-    if (dbRef.current && uidRef.current) {
-      dbRef.current.doc("data/users/" + uidRef.current + "/state").set({ orders, notifications }).catch(() => {});
-    } else {
-      try {
-        window.localStorage.setItem("nuvo_orders_v1", JSON.stringify(orders));
-        window.localStorage.setItem("nuvo_notifs_v1", JSON.stringify(notifications));
-      } catch (e) { /* ignore */ }
+    try {
+      window.localStorage.setItem("nuvo_orders_v1", JSON.stringify(orders));
+      window.localStorage.setItem("nuvo_notifs_v1", JSON.stringify(notifications));
+    } catch (error) {
+      console.error("Could not save local order data:", error);
     }
   }, [orders, notifications]);
+
+  useEffect(() => {
+    if (!authUser?.token) {
+      setOrders([]);
+      return undefined;
+    }
+    let active = true;
+    const refreshOrders = async () => {
+      try {
+        const serverOrders = await apiRequest("/orders/", { token: authUser.token });
+        if (active) setOrders(serverOrders);
+      } catch (error) {
+        if (active) setTrackingError(`Could not load orders: ${error.message}`);
+      }
+    };
+    refreshOrders();
+    return () => { active = false; };
+  }, [authUser?.token]);
+
+  useEffect(() => {
+    if (!ordersOpen || !authUser?.token) return undefined;
+    let active = true;
+    const refreshTracking = async () => {
+      try {
+        const serverOrders = await apiRequest("/orders/", { token: authUser.token });
+        if (active) {
+          setOrders(serverOrders);
+          setTrackingError("");
+        }
+      } catch (error) {
+        if (active) setTrackingError(`Tracking refresh failed: ${error.message}`);
+      }
+    };
+    refreshTracking();
+    const intervalId = window.setInterval(refreshTracking, 10000);
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+    };
+  }, [ordersOpen, authUser?.token]);
+
+  useEffect(() => {
+    function syncLocalData(event) {
+      if (event.key === PRODUCTS_KEY) setProducts(loadLocalProducts());
+      if (event.key === "nuvo_orders_v1") setOrders(readStoredArray("nuvo_orders_v1", []));
+      if (event.key === "nuvo_notifs_v1") setNotifications(readStoredArray("nuvo_notifs_v1", []));
+    }
+    window.addEventListener("storage", syncLocalData);
+    return () => window.removeEventListener("storage", syncLocalData);
+  }, []);
 
   useEffect(() => {
     if (chatBodyRef.current) chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
   }, [chatMessages, chatOpen]);
 
   const filtered = useMemo(() => {
-    let list = PRODUCTS.filter(p => activeCategory === "All" || p.category === activeCategory);
+    let list = products.filter(p => activeCategory === "All" || p.category === activeCategory);
     if (query.trim()) {
       const q = query.trim().toLowerCase();
       list = list.filter(p => p.title.toLowerCase().includes(q) || p.tagline.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
@@ -285,20 +424,26 @@ function App() {
     if (sortBy === "price-high") list = [...list].sort((a, b) => b.price - a.price);
     if (sortBy === "rating") list = [...list].sort((a, b) => b.rating - a.rating);
     return list;
-  }, [query, activeCategory, sortBy, priceFilter, minRating]);
+  }, [products, query, activeCategory, sortBy, priceFilter, minRating]);
 
   const featuredProducts = useMemo(() => {
-    return PRODUCTS.filter(product => product.rating >= 4.5).slice(0, 3);
-  }, []);
+    return products.filter(product => product.rating >= 4.5).slice(0, 3);
+  }, [products]);
+
+  const categories = useMemo(() => ["All", ...new Set(products.map(product => product.category))], [products]);
+  const wishlistProducts = products.filter(product => wishlist.includes(product.id));
 
   const toggleWishlist = (productId) => {
     setWishlist(prev => prev.includes(productId) ? prev.filter(id => id !== productId) : [...prev, productId]);
   };
 
-  const cartDetailed = cart.map(c => ({ ...c, product: PRODUCTS.find(p => p.id === c.id) })).filter(c => c.product);
+  const cartDetailed = cart.map(c => ({ ...c, product: products.find(p => p.id === c.id) })).filter(c => c.product);
   const cartCount = cart.reduce((s, c) => s + c.qty, 0);
   const cartTotal = cartDetailed.reduce((s, c) => s + c.product.price * c.qty, 0);
-  const shippingFee = cartTotal > 2000 || cartTotal === 0 ? 0 : 79;
+  const freeShippingThreshold = 2000;
+  const shippingFee = cartTotal > freeShippingThreshold || cartTotal === 0 ? 0 : 79;
+  const shippingProgress = Math.min(cartTotal / (freeShippingThreshold + 1) * 100, 100);
+  const amountForFreeShipping = Math.max(freeShippingThreshold + 1 - cartTotal, 0);
   const grandTotal = cartTotal + shippingFee;
 
   function addToCart(id, qty) {
@@ -326,10 +471,54 @@ function App() {
   function removeFromCart(id) { updateQty(id, 0); }
 
   function openProduct(id) { setSelectedId(id); setModalQty(1); }
-  const selectedProduct = selectedId ? PRODUCTS.find(p => p.id === selectedId) : null;
+  const selectedProduct = selectedId ? products.find(p => p.id === selectedId) : null;
+
+  async function handleAccountSubmit(event) {
+    event.preventDefault();
+    const email = authForm.email.trim().toLowerCase();
+    const name = authForm.name.trim();
+    const phone = authForm.phone.trim();
+    const password = authForm.password;
+    if (!email || !password || (authMode === "register" && (!name || !phone))) {
+      setToast({ type: "error", text: "Please complete the required details." });
+      return;
+    }
+
+    try {
+      const result = await apiRequest("/auth/", {
+        method: "POST",
+        body: JSON.stringify({ action: authMode, name, email, phone, password }),
+      });
+      const user = { ...result.user, token: result.token };
+      setAuthUser(user);
+      setShipping(prev => ({
+        ...prev,
+        name: user.name || "",
+        email: user.email || "",
+        phone: user.phone || "",
+      }));
+      setAuthForm({ name: "", email: "", phone: "", password: "" });
+      setAccountOpen(false);
+      setToast({ type: "success", text: authMode === "login" ? "Signed in." : "Account created." });
+    } catch (error) {
+      setToast({ type: "error", text: error.message || "Could not sign in." });
+    }
+  }
+
+  function handleLogout() {
+    setAuthUser(null);
+    localStorage.removeItem("nuvo_customer_session_v1");
+    setAccountOpen(false);
+    setToast({ type: "success", text: "You have been signed out." });
+  }
 
   function startCheckout() {
     setCartOpen(false);
+    if (!authUser?.token) {
+      setAccountOpen(true);
+      setToast({ type: "error", text: "Sign in or create an account before placing an order." });
+      return;
+    }
     setCheckoutStep("shipping");
   }
   function paymentLabel(method) {
@@ -338,28 +527,72 @@ function App() {
     if (method === "cod") return "Cash on Delivery";
     return "Card ending " + (payment.number ? payment.number.replace(/\s/g, "").slice(-4) : "----");
   }
-  function placeOrder() {
-    const id = "NUVO-" + Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + Math.floor(1000 + Math.random() * 9000);
-    const order = {
-      id,
-      date: new Date().toISOString(),
-      items: cartDetailed.map(c => ({ id: c.product.id, title: c.product.title, price: c.product.price, qty: c.qty })),
-      subtotal: cartTotal,
-      shippingFee,
-      total: grandTotal,
-      paymentMethod,
-      paymentLabel: paymentLabel(paymentMethod),
-      shipping: { ...shipping },
-    };
-    setOrderId(id);
-    setOrders(prev => [order, ...prev].slice(0, 50));
-    setNotifications(prev => [
-      { id: "notif-" + id, text: `Order ${id} placed successfully — ${formatINR(grandTotal)} via ${order.paymentLabel}.`, time: "Just now", read: false },
-      ...prev
-    ].slice(0, 30));
-    setCart([]);
-    cartRef.current = [];
-    setCheckoutStep("done");
+  async function placeOrder() {
+    if (isPlacingOrder) return;
+    const customerEmail = (shipping.email || "").trim();
+    const customerPhone = (shipping.phone || "").trim();
+    const customerName = (shipping.name || "").trim();
+    if (!customerName || !customerEmail || !customerPhone || !shipping.address || !shipping.city || !shipping.pincode) {
+      setToast({ type: "error", text: "Please complete the shipping details before placing the order." });
+      setCheckoutStep("shipping");
+      return;
+    }
+
+    setIsPlacingOrder(true);
+    try {
+      const result = await apiRequest("/orders/", {
+        method: "POST",
+        token: authUser.token,
+        body: JSON.stringify({
+          customer_name: customerName,
+          customer_email: customerEmail,
+          customer_phone: customerPhone,
+          total: grandTotal,
+          payment_method: paymentMethod,
+          delivery_address: [shipping.address, shipping.city, shipping.state, shipping.pincode].filter(Boolean).join(", "),
+          items: cartDetailed.map(c => ({ id: c.product.id, title: c.product.title, price: c.product.price, qty: c.qty })),
+        }),
+      });
+      const createdId = String(result.order_id);
+      const order = {
+        id: createdId,
+        date: new Date().toISOString(),
+        customer_name: customerName,
+        customer_email: customerEmail,
+        customer_phone: customerPhone,
+        delivery_address: [shipping.address, shipping.city, shipping.state, shipping.pincode].filter(Boolean).join(", "),
+        items: cartDetailed.map(c => ({ id: c.product.id, title: c.product.title, price: c.product.price, qty: c.qty })),
+        total: grandTotal,
+        payment_method: paymentMethod,
+        paymentLabel: paymentLabel(paymentMethod),
+        shipping: { ...shipping },
+        status: result.status,
+        latitude: null,
+        longitude: null,
+      };
+      setOrderId(createdId);
+      const notificationMessage = [
+        result.sms_sent ? "SMS confirmation sent." : "SMS confirmation failed; check Twilio configuration and logs.",
+        result.email_sent ? "Email confirmation sent." : "Email confirmation failed; check SMTP configuration and logs.",
+      ].join(" ");
+      setNotificationStatusMessage(notificationMessage);
+      setToast({
+        type: result.sms_sent && result.email_sent ? "success" : "error",
+        text: notificationMessage,
+      });
+      setOrders(prev => [order, ...prev]);
+      setNotifications(prev => [
+        { id: "notif-" + createdId, text: `Order ${createdId} confirmed — ${formatINR(grandTotal)}.`, time: "Just now", read: false },
+        ...prev,
+      ].slice(0, 30));
+      setCart([]);
+      cartRef.current = [];
+      setCheckoutStep("done");
+    } catch (error) {
+      setToast({ type: "error", text: `Order could not be placed: ${error.message}` });
+    } finally {
+      setIsPlacingOrder(false);
+    }
   }
   function closeCheckout() {
     setCheckoutStep(null);
@@ -369,6 +602,11 @@ function App() {
   }
   function downloadInvoice(order) {
     if (!order) return;
+    const invoiceShipping = order.shipping || {
+      name: order.customer_name || "",
+      address: order.delivery_address || "",
+      phone: order.customer_phone || "",
+    };
     const rows = order.items.map(it =>
       `<tr><td>${it.title}</td><td style="text-align:center">${it.qty}</td><td style="text-align:right">${formatINR(it.price)}</td><td style="text-align:right">${formatINR(it.price * it.qty)}</td></tr>`
     ).join("");
@@ -386,8 +624,8 @@ function App() {
       </style></head><body>
       <div class="brand">NUVO<em>.</em></div>
       <h1>Invoice</h1>
-      <p class="muted">Order ${order.id} &middot; ${new Date(order.date).toLocaleString("en-IN")}</p>
-      <p class="muted">Billed to: ${order.shipping.name}, ${order.shipping.address}, ${order.shipping.city}, ${order.shipping.state} ${order.shipping.pincode} &middot; ${order.shipping.phone}</p>
+      <p class="muted">Order ${order.id} &middot; ${new Date(order.date || order.created_at).toLocaleString("en-IN")}</p>
+      <p class="muted">Billed to: ${invoiceShipping.name}, ${invoiceShipping.address}, ${invoiceShipping.city || ""}, ${invoiceShipping.state || ""} ${invoiceShipping.pincode || ""} &middot; ${invoiceShipping.phone}</p>
       <p class="muted">Payment method: ${order.paymentLabel}</p>
       <table><thead><tr><th>Item</th><th style="text-align:center">Qty</th><th style="text-align:right">Price</th><th style="text-align:right">Amount</th></tr></thead>
       <tbody>${rows}</tbody></table>
@@ -399,38 +637,28 @@ function App() {
       <p class="muted" style="margin-top:30px">This is a demo invoice — no real payment was processed.</p>
       <button class="no-print" onclick="window.print()" style="margin-top:14px;padding:10px 18px;border-radius:999px;border:1px solid #1C1A22;background:#1C1A22;color:#fff;cursor:pointer;">Print / Save as PDF</button>
       </body></html>`;
-    const openPrintable = () => { const w = window.open("", "_blank"); if (w) { w.document.write(html); w.document.close(); } };
-    if (downloadsRef.current) {
-      downloadsRef.current.save({ filename: `invoice-${order.id}.html`, data: html }).catch(() => openPrintable());
-    } else {
-      openPrintable();
+    const w = window.open("", "_blank");
+    if (!w) {
+      setToast({ type: "error", text: "Allow pop-ups to print or save your invoice." });
+      return;
     }
+    w.document.write(html);
+    w.document.close();
   }
 
   /* ---------------- AI chat ---------------- */
-  const SYSTEM_TEXT = useMemo(() => {
-    const catalog = PRODUCTS.map(p => ({ id: p.id, title: p.title, category: p.category, price: p.price, rating: p.rating, tagline: p.tagline }));
-    return `You are ${ASSISTANT_NAME}, the helpful in-store shopping assistant for an online store called ${BRAND}. `
-      + `Be warm, concise (usually under 90 words), and speak like a knowledgeable friend, not a salesperson. `
-      + `Prices are in Indian Rupees (\u20B9). Only recommend products from the catalog below — never invent products, prices or stock. `
-      + `When a person wants something, recommend 1-3 specific matching products by name with price. `
-      + `You can use the search_catalog tool to look things up by keyword/category/budget, the add_to_cart tool when the person clearly asks to add or buy something, and view_cart to check what's already in their cart. `
-      + `Always confirm in plain language what you added and its price. If nothing matches, say so honestly and suggest the closest alternative.\n\n`
-      + `CATALOG (JSON):\n` + JSON.stringify(catalog);
-  }, []);
-
   function localChatResponse(text) {
     const normalized = text.toLowerCase();
     const currentCart = cartRef.current;
     const cartItems = currentCart.map(item => {
-      const product = PRODUCTS.find(candidate => candidate.id === item.id);
+      const product = products.find(candidate => candidate.id === item.id);
       return product ? `${product.title} x ${item.qty}` : null;
     }).filter(Boolean);
 
     if (normalized.includes("cart")) {
       if (!cartItems.length) return "Your cart is empty. Tell me what you are shopping for and I will suggest something.";
       const total = currentCart.reduce((sum, item) => {
-        const product = PRODUCTS.find(candidate => candidate.id === item.id);
+        const product = products.find(candidate => candidate.id === item.id);
         return sum + (product ? product.price * item.qty : 0);
       }, 0);
       return `Your cart has ${cartItems.join(", ")}. The current total is ${formatINR(total)}.`;
@@ -438,13 +666,14 @@ function App() {
 
     const budgetMatch = normalized.match(/(?:under|below|less than)\s*(?:₹|rs\.?\s*)?(\d[\d,]*)/);
     const budget = budgetMatch ? Number(budgetMatch[1].replace(/,/g, "")) : null;
-    let matches = PRODUCTS.filter(product => {
+    let matches = products.filter(product => {
       const words = normalized.split(/\s+/).filter(word => word.length > 2);
       return words.some(word => product.title.toLowerCase().includes(word) || product.tagline.toLowerCase().includes(word) || product.category.toLowerCase().includes(word));
     });
-    if (normalized.includes("travel")) matches = PRODUCTS.filter(product => product.category === "Electronics");
-    if (normalized.includes("cozy") || normalized.includes("winter")) matches = PRODUCTS.filter(product => /sweater|blanket|candle|lamp/i.test(product.title));
-    if (normalized.includes("gift")) matches = PRODUCTS.filter(product => !budget || product.price <= budget).sort((a, b) => b.rating - a.rating);
+    if (normalized.includes("hosting") || normalized.includes("dinner") || normalized.includes("party") || normalized.includes("table")) matches = products.filter(product => /Dinnerware|Serveware|Dining/i.test(product.category));
+    if (normalized.includes("tea") || normalized.includes("coffee") || normalized.includes("breakfast")) matches = products.filter(product => /Mug|Pitcher|Tray|Napkin|Dinnerware/i.test(product.title));
+    if (normalized.includes("cook") || normalized.includes("pan") || normalized.includes("stovetop")) matches = products.filter(product => product.category === "Cookware");
+    if (normalized.includes("gift")) matches = products.filter(product => !budget || product.price <= budget).sort((a, b) => b.rating - a.rating);
     if (budget) matches = matches.filter(product => product.price <= budget);
     matches = matches.slice(0, 3);
 
@@ -464,157 +693,65 @@ function App() {
     return `Here are some good matches: ${matches.map(product => `${product.title} (${formatINR(product.price)})`).join(", ")}. Tell me if you want me to add one.`;
   }
 
-  async function sendChat(text) {
+  function sendChat(text) {
     const trimmed = (text || "").trim();
-    if (!trimmed || chatLoading) return;
+    if (!trimmed) return;
+    const response = localChatResponse(trimmed);
     setChatInput("");
-    const history = [...chatMessages, { role: "user", content: trimmed }];
-    setChatMessages(m => [...m, { role: "user", content: trimmed }, { role: "assistant", content: "" }]);
-    setChatLoading(true);
-
-    const sampleFn = sampleRef.current;
-    if (!sampleFn) {
-      setChatMessages(m => {
-        const copy = [...m];
-        copy[copy.length - 1] = { role: "assistant", content: localChatResponse(trimmed) };
-        return copy;
-      });
-      setChatLoading(false);
-      return;
-    }
-
-    const tools = [
-      {
-        name: "search_catalog",
-        description: "Search the NUVO product catalog by keyword, category and/or maximum price.",
-        inputSchema: {
-          type: "object",
-          properties: {
-            keyword: { type: "string", description: "free text keyword to match against title/tagline" },
-            category: { type: "string", description: "one of: Electronics, Fashion, Home & Living, Accessories" },
-            maxPrice: { type: "number", description: "maximum price in rupees" }
-          }
-        },
-        execute: async (input) => {
-          let results = PRODUCTS;
-          if (input && input.category) results = results.filter(p => p.category.toLowerCase() === String(input.category).toLowerCase());
-          if (input && input.keyword) {
-            const k = String(input.keyword).toLowerCase();
-            results = results.filter(p => p.title.toLowerCase().includes(k) || p.tagline.toLowerCase().includes(k) || p.desc.toLowerCase().includes(k));
-          }
-          if (input && input.maxPrice) results = results.filter(p => p.price <= Number(input.maxPrice));
-          return results.slice(0, 6).map(p => ({ id: p.id, title: p.title, price: p.price, category: p.category, rating: p.rating, tagline: p.tagline }));
-        }
-      },
-      {
-        name: "add_to_cart",
-        description: "Add a product to the shopper's cart by its catalog id.",
-        inputSchema: {
-          type: "object",
-          properties: {
-            productId: { type: "number", description: "the product id from the catalog" },
-            quantity: { type: "number", description: "how many to add, defaults to 1" }
-          },
-          required: ["productId"]
-        },
-        execute: async (input) => {
-          const product = PRODUCTS.find(p => p.id === Number(input && input.productId));
-          if (!product) return { error: "no product with that id" };
-          const qty = input && input.quantity > 0 ? Math.floor(input.quantity) : 1;
-          const current = cartRef.current;
-          const idx = current.findIndex(c => c.id === product.id);
-          const next = idx >= 0
-            ? current.map((c, i) => i === idx ? { ...c, qty: c.qty + qty } : c)
-            : [...current, { id: product.id, qty }];
-          cartRef.current = next;
-          setCart(next);
-          return { added: product.title, price: product.price, quantity: qty, cartItemCount: next.reduce((s, c) => s + c.qty, 0) };
-        }
-      },
-      {
-        name: "view_cart",
-        description: "Get the shopper's current cart contents and total.",
-        inputSchema: { type: "object", properties: {} },
-        execute: async () => {
-          const current = cartRef.current;
-          const items = current.map(c => {
-            const p = PRODUCTS.find(pp => pp.id === c.id);
-            return p ? { title: p.title, quantity: c.qty, price: p.price } : null;
-          }).filter(Boolean);
-          const total = items.reduce((s, i) => s + i.price * i.quantity, 0);
-          return { items, total };
-        }
-      }
-    ];
-
-    try {
-      const input = [
-        { role: "user", content: SYSTEM_TEXT },
-        { role: "assistant", content: `Got it — I'm ${ASSISTANT_NAME}, ready to help shoppers browse the ${BRAND} catalog, and I can search or add items to the cart when asked.` },
-        ...history
-      ];
-      const result = await sampleFn(input, {
-        cache: false,
-        modelTier: "default",
-        tools,
-        onText: ({ text }) => {
-          setChatMessages(m => {
-            const copy = [...m];
-            copy[copy.length - 1] = { role: "assistant", content: text };
-            return copy;
-          });
-        }
-      });
-      const finalText = (result && result.text) || "…";
-      setChatMessages(m => {
-        const copy = [...m];
-        copy[copy.length - 1] = { role: "assistant", content: finalText };
-        return copy;
-      });
-    } catch (err) {
-      setChatMessages(m => {
-        const copy = [...m];
-        copy[copy.length - 1] = { role: "assistant", content: "Sorry, I hit a snag answering that. Could you try rephrasing?" };
-        return copy;
-      });
-    } finally {
-      setChatLoading(false);
-    }
+    setChatMessages(messages => [
+      ...messages,
+      { role: "user", content: trimmed },
+      { role: "assistant", content: response },
+    ]);
   }
 
-  const suggestions = ["Gift under \u20B91500", "Best travel electronics", "Something cozy for winter", "What's in my cart?"];
+  const suggestions = ["Dinnerware under ₹2000", "Elegant tea set", "Cookware for cozy hosting", "What's in my cart?"];
+  const categoryHighlights = [
+    { name: "Dinnerware", label: "Everyday table" },
+    { name: "Cookware", label: "Daily rituals" },
+    { name: "Serveware", label: "Gather round" },
+    { name: "Kitchen Essentials", label: "Home pantry" },
+  ].map(category => ({
+    ...category,
+    product: products.find(product => product.category === category.name),
+  }));
+  const heroProduct = products.find(product => product.category === "Dinnerware") || products[0];
 
   return (
     <React.Fragment>
+      <CursorFollower />
       <header className="site-header">
         <div className="utility-bar">
-          <span>Free delivery on orders over ₹2,000</span>
-          <span className="utility-sep">·</span>
-          <span onClick={() => orders.length && setOrdersOpen(true)} style={{cursor: orders.length ? "pointer" : "default"}}>{orders.length ? `${orders.length} past order${orders.length > 1 ? "s" : ""}` : "Track order"}</span>
-          <span className="utility-sep">·</span>
-          <span onClick={() => { setChatSolved(false); setChatOpen(true); }} style={{cursor:"pointer"}}>Help</span>
+          <div className="utility-inner">
+            <p><span className="utility-spark">✦</span> Complimentary delivery on orders over ₹2,000</p>
+            <div className="utility-actions">
+              <button type="button" onClick={() => authUser ? setOrdersOpen(true) : setAccountOpen(true)}>Track your order</button>
+              <span className="utility-sep" aria-hidden="true"></span>
+              <button type="button" onClick={() => { setChatSolved(false); setChatOpen(true); }}>Help &amp; support</button>
+            </div>
+          </div>
         </div>
         <div className="header-inner">
-          <div className="logo">{BRAND}<em>.</em></div>
-          <div className="search-box">
+          <button className="logo" type="button" onClick={() => { setQuery(""); setActiveCategory("All"); window.scrollTo({ top: 0, behavior: "smooth" }); }} aria-label="NUVO home">{BRAND}<em>.</em></button>
+          <form className="search-box" role="search" onSubmit={event => { event.preventDefault(); document.getElementById("catalog-top")?.scrollIntoView({ behavior: "smooth" }); }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-            <input placeholder="Search products…" value={query} onChange={e => setQuery(e.target.value)} />
-          </div>
+            <input aria-label="Search products" placeholder="Search pieces, categories and more" value={query} onChange={e => setQuery(e.target.value)} />
+            {query && <button className="search-clear" type="button" onClick={() => setQuery("")} aria-label="Clear search">×</button>}
+          </form>
           <div className="header-actions">
-            <button className="icon-btn theme-toggle" onClick={() => setTheme(t => t === "light" ? "dark" : "light")} aria-label="Toggle theme">
-              {theme === "light" ? (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-              ) : (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
-              )}
+            <button className="header-action" onClick={() => setAccountOpen(true)} aria-label="Account">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>{authUser ? "Account" : "Sign in"}</span>
             </button>
-            <button className="icon-btn wishlist-btn" onClick={() => setActiveCategory("All")} aria-label="Wishlist">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill={wishlist.length ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2"><path d="M12 21s-7.5-4.4-9.5-8.8C1.1 9.7 2.7 5 7 5c2.2 0 3.2 1.3 4 2.5.8-1.2 1.8-2.5 4-2.5 4.3 0 5.9 4.7 4.5 7.2C19.5 16.6 12 21 12 21z"/></svg>
+            <button className="header-action wishlist-btn" onClick={() => setWishlistOpen(true)} aria-label={`Saved items, ${wishlist.length} items`}>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill={wishlist.length ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8"><path d="M12 21s-7.5-4.4-9.5-8.8C1.1 9.7 2.7 5 7 5c2.2 0 3.2 1.3 4 2.5.8-1.2 1.8-2.5 4-2.5 4.3 0 5.9 4.7 4.5 7.2C19.5 16.6 12 21 12 21z"/></svg>
+              <span>Saved</span>
               {wishlist.length > 0 && <span className="badge">{wishlist.length}</span>}
             </button>
             <div style={{position:"relative"}}>
-              <button className="icon-btn" onClick={() => { setNotifOpen(o => !o); if (!notifOpen) markNotificationsRead(); }} aria-label="Notifications">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 10a5 5 0 0 1 10 0v4l2 4H5l2-4z"/><path d="M10.5 21a1.8 1.8 0 0 0 3 0"/></svg>
+              <button className="header-action" onClick={() => { setNotifOpen(o => !o); if (!notifOpen) markNotificationsRead(); }} aria-label="Notifications">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M7 10a5 5 0 0 1 10 0v4l2 4H5l2-4z"/><path d="M10.5 21a1.8 1.8 0 0 0 3 0"/></svg>
+                <span>Alerts</span>
                 {notifications.some(n => !n.read) && <span className="badge">{notifications.filter(n => !n.read).length}</span>}
               </button>
               {notifOpen && (
@@ -634,73 +771,202 @@ function App() {
                 </React.Fragment>
               )}
             </div>
-            <button className="icon-btn" onClick={() => setCartOpen(true)} aria-label="Cart">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L4 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
+            <button className="header-action cart-action" onClick={() => setCartOpen(true)} aria-label={`Shopping bag, ${cartCount} items`}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M5 8h14l1 13H4L5 8z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+              <span>Bag</span>
               {cartCount > 0 && <span className="badge">{cartCount}</span>}
             </button>
           </div>
         </div>
         <div className="category-row">
-          {CATEGORIES.map(c => (
+          {categories.map(c => (
             <button key={c} className={"chip" + (activeCategory === c ? " active" : "")} onClick={() => setActiveCategory(c)}>{c}</button>
           ))}
         </div>
       </header>
+
+      {accountOpen && (
+        <div onClick={() => setAccountOpen(false)} style={{ position: "fixed", inset: 0, background: "rgba(17, 16, 20, 0.38)", zIndex: 120, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+          <div onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: 420, background: "#fff", border: "1px solid rgba(24,27,31,0.08)", borderRadius: 20, boxShadow: "0 22px 60px rgba(17,16,20,0.18)", padding: 24 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
+              <div>
+                <div style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: "#6c7077" }}>{authUser ? "My account" : "NUVO account"}</div>
+                <h3 style={{ margin: "8px 0 0", fontSize: 28, fontFamily: "Fraunces, Georgia, serif" }}>{authUser ? (authUser.name || "Customer") : (authMode === "login" ? "Welcome back" : "Create account")}</h3>
+              </div>
+              <button type="button" onClick={() => setAccountOpen(false)} className="icon-btn" aria-label="Close account dialog">×</button>
+            </div>
+
+            {authUser ? (
+              <div>
+                <div style={{ display: "grid", gap: 10, marginBottom: 18 }}>
+                  <div style={{ padding: "12px 14px", background: "#f6f3ee", borderRadius: 12 }}>
+                    <div style={{ fontSize: 12, color: "#6c7077", textTransform: "uppercase", letterSpacing: "0.06em" }}>Name</div>
+                    <div style={{ marginTop: 6, fontWeight: 700 }}>{authUser.name || "Customer"}</div>
+                  </div>
+                  <div style={{ padding: "12px 14px", background: "#f6f3ee", borderRadius: 12 }}>
+                    <div style={{ fontSize: 12, color: "#6c7077", textTransform: "uppercase", letterSpacing: "0.06em" }}>Email</div>
+                    <div style={{ marginTop: 6, fontWeight: 700 }}>{authUser.email || "—"}</div>
+                  </div>
+                  <div style={{ padding: "12px 14px", background: "#f6f3ee", borderRadius: 12 }}>
+                    <div style={{ fontSize: 12, color: "#6c7077", textTransform: "uppercase", letterSpacing: "0.06em" }}>Phone</div>
+                    <div style={{ marginTop: 6, fontWeight: 700 }}>{authUser.phone || "—"}</div>
+                  </div>
+                </div>
+
+                <div style={{ marginBottom: 18 }}>
+                  <div style={{ fontSize: 12, color: "#6c7077", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>Recent orders</div>
+                  {accountOrders.length === 0 ? (
+                    <div style={{ padding: 12, background: "#f6f3ee", borderRadius: 12, color: "#5f636b" }}>No orders yet.</div>
+                  ) : (
+                    <div style={{ display: "grid", gap: 8 }}>
+                      {accountOrders.slice(0, 3).map(order => (
+                        <div key={order.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "10px 12px", background: "#f6f3ee", borderRadius: 12 }}>
+                          <div>
+                            <div style={{ fontWeight: 700 }}>#{order.id}</div>
+                            <div style={{ fontSize: 12, color: "#5f636b" }}>{order.status || "placed"}</div>
+                          </div>
+                          <div style={{ textAlign: "right", fontWeight: 700 }}>
+                            {Number(order.total || 0).toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <button type="button" onClick={handleLogout} style={{ width: "100%", border: "none", borderRadius: 12, background: "#171b20", color: "#fff", fontWeight: 700, padding: "12px 16px", fontSize: 15, cursor: "pointer" }}>Log out</button>
+              </div>
+            ) : (
+              <React.Fragment>
+                <p style={{fontSize:12.5, color:"#6c7077", margin:"0 0 14px"}}>Sign in to your NUVO account to place and track orders.</p>
+                <div style={{ display: "flex", gap: 8, background: "#f6f3ee", borderRadius: 999, padding: 6, marginBottom: 18 }}>
+                  <button type="button" onClick={() => setAuthMode("login")} style={{ flex: 1, border: "none", borderRadius: 999, background: authMode === "login" ? "#171b20" : "transparent", color: authMode === "login" ? "#fff" : "#3a3f46", fontWeight: 700, padding: "10px 12px" }}>Login</button>
+                  <button type="button" onClick={() => setAuthMode("register")} style={{ flex: 1, border: "none", borderRadius: 999, background: authMode === "register" ? "#171b20" : "transparent", color: authMode === "register" ? "#fff" : "#3a3f46", fontWeight: 700, padding: "10px 12px" }}>Register</button>
+                </div>
+                <form onSubmit={handleAccountSubmit}>
+                  {authMode === "register" && (
+                    <div style={{ marginBottom: 12 }}>
+                      <label style={{ display: "block", fontSize: 12.5, color: "#5f636b", marginBottom: 6 }}>Full name</label>
+                      <input value={authForm.name} onChange={e => setAuthForm(f => ({ ...f, name: e.target.value }))} placeholder="Priya Sharma" style={{ width: "100%", border: "1px solid rgba(24,27,31,0.12)", borderRadius: 12, padding: "12px 14px", fontSize: 14 }} required />
+                    </div>
+                  )}
+                  <div style={{ marginBottom: 12 }}>
+                    <label style={{ display: "block", fontSize: 12.5, color: "#5f636b", marginBottom: 6 }}>Email</label>
+                    <input type="email" value={authForm.email} onChange={e => setAuthForm(f => ({ ...f, email: e.target.value }))} placeholder="you@example.com" style={{ width: "100%", border: "1px solid rgba(24,27,31,0.12)", borderRadius: 12, padding: "12px 14px", fontSize: 14 }} required />
+                  </div>
+                  {authMode === "register" && (
+                    <div style={{ marginBottom: 12 }}>
+                      <label style={{ display: "block", fontSize: 12.5, color: "#5f636b", marginBottom: 6 }}>Phone</label>
+                      <input value={authForm.phone} onChange={e => setAuthForm(f => ({ ...f, phone: e.target.value }))} placeholder="9876543210" style={{ width: "100%", border: "1px solid rgba(24,27,31,0.12)", borderRadius: 12, padding: "12px 14px", fontSize: 14 }} required />
+                    </div>
+                  )}
+                  <div style={{ marginBottom: 12 }}>
+                    <label style={{ display: "block", fontSize: 12.5, color: "#5f636b", marginBottom: 6 }}>Password</label>
+                    <input type="password" value={authForm.password} onChange={e => setAuthForm(f => ({ ...f, password: e.target.value }))} autoComplete={authMode === "login" ? "current-password" : "new-password"} style={{ width: "100%", border: "1px solid rgba(24,27,31,0.12)", borderRadius: 12, padding: "12px 14px", fontSize: 14 }} required />
+                  </div>
+                  <button type="submit" style={{ width: "100%", border: "none", borderRadius: 12, background: "#171b20", color: "#fff", fontWeight: 700, padding: "12px 16px", fontSize: 15, cursor: "pointer" }}>{authMode === "login" ? "Sign in" : "Create account"}</button>
+                </form>
+              </React.Fragment>
+            )}
+          </div>
+        </div>
+      )}
+
+      {toast && (
+        <div className={"app-toast " + toast.type} role="status" aria-live="polite">
+          <span className="app-toast-badge" />
+          <span>{toast.text}</span>
+        </div>
+      )}
 
       <div className="wrap">
         {!query && activeCategory === "All" && (
           <section className="hero">
             <div>
               <div className="promo-badges">
-                <span>Fresh drops</span>
-                <span>Free shipping</span>
-                <span>Curated picks</span>
+                <span>THE NUVO EDIT · NEW SEASON</span>
               </div>
-              <h1>So much better than a normal storefront.</h1>
-              <p>Browse {PRODUCTS.length} handpicked products across electronics, fashion, home and accessories — or just tell {ASSISTANT_NAME} what you need and let her find it and add it to your cart.</p>
+              <h1>Make space<br />for the <em>everyday.</em></h1>
+              <p>Considered pieces for the little rituals that make a house feel like yours.</p>
               <div className="hero-actions">
-                <button className="btn accent" onClick={() => setChatOpen(true)}>Ask {ASSISTANT_NAME} to help</button>
-                <button className="btn ghost" onClick={() => document.getElementById("catalog-top")?.scrollIntoView({behavior:"smooth"})}>Browse catalog</button>
-              </div>
-              <div className="trust-row">
-                <div><strong>4.8/5</strong><span>average rating</span></div>
-                <div><strong>24h</strong><span>dispatch</span></div>
-                <div><strong>1.2k+</strong><span>happy shoppers</span></div>
+                <button className="btn accent" onClick={() => { setActiveCategory("All"); document.getElementById("catalog-top")?.scrollIntoView({behavior:"smooth"}); }}>Explore the collection <span aria-hidden="true">↗</span></button>
+                <button className="btn ghost" onClick={() => { setChatSolved(false); setChatOpen(true); }}>Find your favourites</button>
               </div>
             </div>
             <div className="hero-panel">
-              <div className="tag">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.6 5.1L19 9l-5.4 1.9L12 16l-1.6-5.1L5 9l5.4-1.9z"/></svg>
-                AI shopping assistant
+              {heroProduct && <ProductMedia product={heroProduct} className="hero-panel-media" />}
+              <div className="hero-panel-copy">
+                <span className="hero-kicker">A HOME, A LITTLE MORE YOU</span>
+                <h2>Everyday, made extraordinary.</h2>
+                <p>Pieces to gather around, reach for, and keep close.</p>
+                <button className="hero-link" onClick={() => setActiveCategory("Dinnerware")}>Discover the edit <span aria-hidden="true">→</span></button>
               </div>
-              <h3>Try asking {ASSISTANT_NAME}</h3>
-              <p>She can search the catalog, compare options and add things straight to your cart while you chat.</p>
-              <div className="hero-prompts">
-                {suggestions.map(s => (
-                  <button key={s} className="hero-prompt" onClick={() => { setChatOpen(true); window.setTimeout(() => sendChat(s), 50); }}>{s}</button>
-                ))}
-              </div>
+              <span className="hero-index">01 / THE HOME EDIT</span>
             </div>
           </section>
         )}
 
         {!query && activeCategory === "All" && (
-          <section className="feature-strip">
-            {featuredProducts.map(product => (
-              <div key={product.id} className="feature-card">
-                <div className="feature-thumb" style={mediaStyle(product)}>
-                  <ProductMedia product={product} className="feature-thumb-image" />
-                </div>
-                <div className="feature-copy">
-                  <span>{product.category}</span>
-                  <h4>{product.title}</h4>
-                  <div className="feature-meta">
-                    <strong>{formatINR(product.price)}</strong>
-                    <button onClick={() => addToCart(product.id, 1)}>Add</button>
+          <section className="service-strip" aria-label="Shopping benefits">
+            <div className="service-item">
+              <span className="service-icon" aria-hidden="true">✦</span>
+              <div><strong>Thoughtfully selected</strong><span>Pieces you'll reach for every day</span></div>
+            </div>
+            <div className="service-item">
+              <span className="service-icon" aria-hidden="true">⌁</span>
+              <div><strong>Easy, reliable delivery</strong><span>Updates from order to doorstep</span></div>
+            </div>
+            <div className="service-item">
+              <span className="service-icon" aria-hidden="true">♡</span>
+              <div><strong>A little help, whenever</strong><span>Ask Nova to find your next favourite</span></div>
+            </div>
+          </section>
+        )}
+
+        {!query && activeCategory === "All" && (
+          <section className="category-showcase">
+            <div className="section-head home-section-head">
+              <div><span className="section-eyebrow">FIND YOUR SOMETHING</span><h2>Shop by category</h2></div>
+              <button className="text-link" onClick={() => document.getElementById("catalog-top")?.scrollIntoView({behavior:"smooth"})}>View all pieces <span aria-hidden="true">→</span></button>
+            </div>
+            <div className="smart-categories">
+              {categoryHighlights.map(category => (
+                <button key={category.name} className="smart-card" onClick={() => setActiveCategory(category.name)}>
+                  {category.product && <ProductMedia product={category.product} className="smart-card-media" decorative />}
+                  <div className="smart-card-copy">
+                    <span>{category.label}</span>
+                    <h3>{category.name}</h3>
+                    <span className="category-arrow" aria-hidden="true">↗</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {!query && activeCategory === "All" && (
+          <section className="featured-edit">
+            <div className="section-head home-section-head">
+              <div><span className="section-eyebrow">A FEW GOOD THINGS</span><h2>Considered favourites</h2></div>
+              <button className="text-link" onClick={() => { setMinRating(4.5); document.getElementById("catalog-top")?.scrollIntoView({behavior:"smooth"}); }}>Shop best rated <span aria-hidden="true">→</span></button>
+            </div>
+            <div className="feature-strip">
+              {featuredProducts.map(product => (
+                <div key={product.id} className="feature-card">
+                  <div className="feature-thumb" style={mediaStyle(product)}>
+                    <ProductMedia product={product} className="feature-thumb-image" />
+                  </div>
+                  <div className="feature-copy">
+                    <span>{product.category}</span>
+                    <h4>{product.title}</h4>
+                    <div className="feature-meta">
+                      <strong>{formatINR(product.price)}</strong>
+                      <button onClick={() => addToCart(product.id, 1)}>Add to bag <span aria-hidden="true">+</span></button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </section>
         )}
 
@@ -742,6 +1008,7 @@ function App() {
               <div className="grid">
                 {filtered.map(p => {
                   const offPct = p.mrp ? Math.round((1 - p.price / p.mrp) * 100) : 0;
+                  const cartItem = cart.find(item => item.id === p.id);
                   return (
                   <div className="card" key={p.id}>
                     <div className="card-media" onClick={() => openProduct(p.id)}>
@@ -760,20 +1027,29 @@ function App() {
                     </div>
                     <div className="card-body">
                       <span className="card-cat">{p.category}</span>
-                      <div className="card-title" onClick={() => openProduct(p.id)}>{p.title}</div>
-                      <span className="card-rating">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9L5.7 21l1.7-7L2 9.2l7.1-.6z"/></svg>
-                        {p.rating.toFixed(1)} <span style={{opacity:0.65}}>({p.ratingCount})</span>
-                      </span>
+                      <button type="button" className="card-title" onClick={() => openProduct(p.id)}>{p.title}</button>
+                      {p.ratingCount > 0 ? (
+                        <span className="card-rating">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9L5.7 21l1.7-7L2 9.2l7.1-.6z"/></svg>
+                          {p.rating.toFixed(1)} <span style={{opacity:0.65}}>({p.ratingCount})</span>
+                        </span>
+                      ) : <span className="card-rating">New arrival</span>}
                       <div className="card-foot">
                         <span className="price">{formatINR(p.price)}</span>
-                        <button className={"add-btn" + (addedFlash === p.id ? " added" : "")} onClick={() => addToCart(p.id, 1)} aria-label="Add to cart">
-                          {addedFlash === p.id ? (
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 13l4 4L19 7"/></svg>
-                          ) : (
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M12 5v14M5 12h14"/></svg>
-                          )}
-                        </button>
+                        <div className="product-quantity" role="group" aria-label={`${p.title} quantity`}>
+                          <button
+                            type="button"
+                            disabled={!cartItem}
+                            onClick={() => updateQty(p.id, cartItem.qty - 1)}
+                            aria-label={`Decrease ${p.title} quantity`}
+                          >−</button>
+                          <span aria-live="polite">{cartItem?.qty || 0}</span>
+                          <button
+                            type="button"
+                            onClick={() => addToCart(p.id, 1)}
+                            aria-label={`Increase ${p.title} quantity`}
+                          >+</button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -785,15 +1061,55 @@ function App() {
         </div>
       </div>
 
+      {!query && activeCategory === "All" && (
+        <div className="wrap" style={{paddingBottom: 28}}>
+          <div className="section-head" style={{paddingLeft: 0, paddingRight: 0}}>
+            <div><span className="section-eyebrow">THE NUVO PROMISE</span><h2>Good things, thoughtfully done.</h2></div>
+          </div>
+          <div className="feature-strip">
+            <div className="feature-card">
+              <div className="feature-thumb" style={{background: "linear-gradient(135deg,#1d2127,#4d5870)", width: 88, height: 88}}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{position: "absolute", inset: "28% 28%"}}><path d="M12 3v18M3 12h18" /></svg>
+              </div>
+              <div className="feature-copy">
+                <span>Curated</span>
+                <h4>Thoughtful by nature</h4>
+                <div className="feature-meta"><strong>Pieces for the everyday</strong></div>
+              </div>
+            </div>
+            <div className="feature-card">
+              <div className="feature-thumb" style={{background: "linear-gradient(135deg,#2e4736,#80a78b)", width: 88, height: 88}}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{position: "absolute", inset: "28% 28%"}}><path d="M5 13l4 4L19 3" /></svg>
+              </div>
+              <div className="feature-copy">
+                <span>Considered</span>
+                <h4>Simple from the start</h4>
+                <div className="feature-meta"><strong>Clear, easy checkout</strong></div>
+              </div>
+            </div>
+            <div className="feature-card">
+              <div className="feature-thumb" style={{background: "linear-gradient(135deg,#493529,#d59d5d)", width: 88, height: 88}}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{position: "absolute", inset: "28% 28%"}}><path d="M12 2l7 4v6c0 5-3.5 9.5-7 12-3.5-2.5-7-7-7-12V6l7-4z" /></svg>
+              </div>
+              <div className="feature-copy">
+                <span>Here to help</span>
+                <h4>Find your next favourite</h4>
+                <div className="feature-meta"><strong>Ask Nova for a little guidance</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <footer className="site-footer">
         <div className="footer-grid">
           <div>
             <h5>NUVO</h5>
-            <p>A demo storefront with an AI shopping assistant. No real payments are processed.</p>
+            <p>Curated crockery, cookware and everyday kitchen essentials for a slower, warmer way to host.</p>
           </div>
           <div>
             <h5>Shop</h5>
-            {CATEGORIES.filter(c => c !== "All").map(c => <a key={c} onClick={() => setActiveCategory(c)} style={{cursor:"pointer"}}>{c}</a>)}
+            {categories.filter(c => c !== "All").map(c => <a key={c} onClick={() => setActiveCategory(c)} style={{cursor:"pointer"}}>{c}</a>)}
           </div>
           <div>
             <h5>Customer care</h5>
@@ -809,7 +1125,7 @@ function App() {
             <a>Privacy policy</a>
           </div>
         </div>
-        <div className="footer-bottom">© 2026 NUVO — a personal shopping assistant demo project.</div>
+        <div className="footer-bottom">© 2026 NUVO — a personal shopping assistant project.</div>
       </footer>
 
       {/* -------- product modal -------- */}
@@ -837,14 +1153,16 @@ function App() {
                 </button>
               </div>
               <span className="card-rating" style={{marginBottom:14, display:"inline-flex"}}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9L5.7 21l1.7-7L2 9.2l7.1-.6z"/></svg>
-                {selectedProduct.rating.toFixed(1)} · {selectedProduct.ratingCount} ratings
+                {selectedProduct.ratingCount > 0 && <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9L5.7 21l1.7-7L2 9.2l7.1-.6z"/></svg>}
+                {selectedProduct.ratingCount > 0
+                  ? <React.Fragment>{selectedProduct.rating.toFixed(1)} · {selectedProduct.ratingCount} ratings</React.Fragment>
+                  : "New arrival"}
               </span>
               <p className="modal-desc">{selectedProduct.desc}</p>
               <div className="qty-select">
-                <button className="qty-btn" onClick={() => setModalQty(q => Math.max(1, q - 1))}>−</button>
+                <button type="button" className="qty-btn" aria-label="Decrease quantity" onClick={() => setModalQty(q => Math.max(1, q - 1))}>−</button>
                 <span className="qty-val">{modalQty}</span>
-                <button className="qty-btn" onClick={() => setModalQty(q => q + 1)}>+</button>
+                <button type="button" className="qty-btn" aria-label="Increase quantity" onClick={() => setModalQty(q => q + 1)}>+</button>
               </div>
               <button className="btn accent block" onClick={() => { addToCart(selectedProduct.id, modalQty); setSelectedId(null); }}>Add to cart · {formatINR(selectedProduct.price * modalQty)}</button>
             </div>
@@ -858,7 +1176,7 @@ function App() {
           <div className="panel" onClick={e => e.stopPropagation()}>
             <div className="panel-head">
               <h3>Your cart ({cartCount})</h3>
-              <button className="close-btn" onClick={() => setCartOpen(false)}>
+              <button className="close-btn" onClick={() => setCartOpen(false)} aria-label="Close cart">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg>
               </button>
             </div>
@@ -867,30 +1185,52 @@ function App() {
                 <div className="empty-state" style={{padding:"30px 0"}}>
                   <h3>Your cart is empty</h3>
                   <p>Add something you like, or ask {ASSISTANT_NAME} for a suggestion.</p>
+                  <button className="btn accent" type="button" onClick={() => { setCartOpen(false); document.getElementById("catalog-top")?.scrollIntoView({ behavior: "smooth" }); }}>Browse products</button>
                 </div>
-              ) : cartDetailed.map(c => (
-                <div className="cart-item" key={c.id}>
-                  <ProductMedia product={c.product} className="cart-thumb" />
-                  <div className="cart-info">
-                    <div className="name">{c.product.title}</div>
-                    <div className="meta">{formatINR(c.product.price)} each</div>
-                    <div className="qty-row">
-                      <button className="qty-btn" onClick={() => updateQty(c.id, c.qty - 1)}>−</button>
-                      <span className="qty-val">{c.qty}</span>
-                      <button className="qty-btn" onClick={() => updateQty(c.id, c.qty + 1)}>+</button>
+              ) : (
+                <React.Fragment>
+                  <div className="cart-shipping-card">
+                    <div className="cart-shipping-copy">
+                      <span className="cart-shipping-icon" aria-hidden="true">✦</span>
+                      <strong>{shippingFee === 0 ? "Free delivery unlocked" : `Add ${formatINR(amountForFreeShipping)} more for free delivery`}</strong>
                     </div>
-                    <button className="remove-link" onClick={() => removeFromCart(c.id)}>Remove</button>
+                    <div
+                      className="cart-shipping-track"
+                      role="progressbar"
+                      aria-label="Progress towards free delivery"
+                      aria-valuemin="0"
+                      aria-valuemax={freeShippingThreshold + 1}
+                      aria-valuenow={Math.min(cartTotal, freeShippingThreshold + 1)}
+                    >
+                      <span style={{ width: `${shippingProgress}%` }} />
+                    </div>
+                    <span className="cart-shipping-caption">On orders over {formatINR(freeShippingThreshold)}</span>
                   </div>
-                  <div className="cart-item-price">{formatINR(c.product.price * c.qty)}</div>
-                </div>
-              ))}
+                  {cartDetailed.map(c => (
+                    <div className="cart-item" key={c.id}>
+                      <ProductMedia product={c.product} className="cart-thumb" />
+                      <div className="cart-info">
+                        <div className="name">{c.product.title}</div>
+                        <div className="meta">{formatINR(c.product.price)} each</div>
+                        <div className="qty-row">
+                          <button type="button" className="qty-btn" aria-label={`Decrease ${c.product.title} quantity`} onClick={() => updateQty(c.id, c.qty - 1)}>−</button>
+                          <span className="qty-val">{c.qty}</span>
+                          <button type="button" className="qty-btn" aria-label={`Increase ${c.product.title} quantity`} onClick={() => updateQty(c.id, c.qty + 1)}>+</button>
+                        </div>
+                        <button className="remove-link" onClick={() => removeFromCart(c.id)}>Remove</button>
+                      </div>
+                      <div className="cart-item-price">{formatINR(c.product.price * c.qty)}</div>
+                    </div>
+                  ))}
+                </React.Fragment>
+              )}
             </div>
             {cartDetailed.length > 0 && (
               <div className="panel-foot">
                 <div className="summary-row"><span>Subtotal</span><span>{formatINR(cartTotal)}</span></div>
                 <div className="summary-row"><span>Shipping</span><span>{shippingFee === 0 ? "Free" : formatINR(shippingFee)}</span></div>
                 <div className="summary-row total"><span>Total</span><span>{formatINR(grandTotal)}</span></div>
-                <button className="btn accent block" style={{marginTop:14}} onClick={startCheckout}>Proceed to checkout</button>
+                <button className="btn accent block" onClick={startCheckout}>Proceed to checkout</button>
               </div>
             )}
           </div>
@@ -908,16 +1248,54 @@ function App() {
               </button>
             </div>
             <div className="panel-body">
+              {trackingError && <p role="status" style={{color:"var(--danger)"}}>{trackingError}</p>}
               {orders.length === 0 ? (
                 <div className="empty-state" style={{padding:"30px 0"}}><h3>No orders yet</h3></div>
               ) : orders.map(o => (
                 <div key={o.id} className="cart-item" style={{alignItems:"flex-start"}}>
                   <div className="cart-info">
                     <div className="name">{o.id}</div>
-                    <div className="meta">{new Date(o.date).toLocaleDateString("en-IN")} · {o.items.length} item{o.items.length > 1 ? "s" : ""} · {o.paymentLabel}</div>
+                    <div className="meta">{new Date(o.date || o.created_at).toLocaleDateString("en-IN")} · {o.items.length} item{o.items.length > 1 ? "s" : ""} · {o.paymentLabel || o.payment_method}</div>
+                    <div className="meta">Status: {String(o.status || "placed").replaceAll("_", " ")}</div>
+                    {o.latitude !== null && o.latitude !== undefined && o.longitude !== null && o.longitude !== undefined && Number.isFinite(Number(o.latitude)) && Number.isFinite(Number(o.longitude)) ? (
+                      <a className="remove-link" style={{color:"var(--accent-2)"}} href={`https://www.google.com/maps?q=${o.latitude},${o.longitude}`} target="_blank" rel="noreferrer">View delivery location</a>
+                    ) : (
+                      <div className="meta">Delivery location has not been updated yet.</div>
+                    )}
                     <button className="remove-link" style={{color:"var(--accent-2)"}} onClick={() => downloadInvoice(o)}>Download invoice</button>
                   </div>
                   <div className="cart-item-price">{formatINR(o.total)}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {wishlistOpen && (
+        <div className="overlay" onClick={() => setWishlistOpen(false)}>
+          <div className="panel" onClick={event => event.stopPropagation()}>
+            <div className="panel-head">
+              <div><span className="drawer-kicker">YOUR COLLECTION</span><h3>Saved pieces <span className="drawer-count">{wishlistProducts.length}</span></h3></div>
+              <button className="close-btn" onClick={() => setWishlistOpen(false)} aria-label="Close saved pieces">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+            <div className="panel-body">
+              {wishlistProducts.length === 0 ? (
+                <div className="empty-state"><h3>Your saved list is waiting</h3><p>Tap the heart on anything you love and it will be here.</p><button className="btn accent" onClick={() => setWishlistOpen(false)}>Explore the collection</button></div>
+              ) : wishlistProducts.map(product => (
+                <div className="cart-item saved-item" key={product.id}>
+                  <ProductMedia product={product} className="cart-thumb" />
+                  <div className="cart-info">
+                    <div className="name">{product.title}</div>
+                    <div className="meta">{product.category}</div>
+                    <div className="saved-item-actions">
+                      <button className="remove-link" onClick={() => { addToCart(product.id, 1); setWishlistOpen(false); }}>Add to bag</button>
+                      <button className="remove-link" onClick={() => toggleWishlist(product.id)}>Remove</button>
+                    </div>
+                  </div>
+                  <div className="cart-item-price">{formatINR(product.price)}</div>
                 </div>
               ))}
             </div>
@@ -947,6 +1325,7 @@ function App() {
               {checkoutStep === "shipping" && (
                 <React.Fragment>
                   <div className="field"><label>Full name</label><input value={shipping.name} onChange={e => setShipping({...shipping, name: e.target.value})} placeholder="Priya Sharma" /></div>
+                  <div className="field"><label>Email</label><input type="email" value={shipping.email} onChange={e => setShipping({...shipping, email: e.target.value})} placeholder="priya@example.com" /></div>
                   <div className="field"><label>Address</label><input value={shipping.address} onChange={e => setShipping({...shipping, address: e.target.value})} placeholder="House no, street, area" /></div>
                   <div className="field-row">
                     <div className="field"><label>City</label><input value={shipping.city} onChange={e => setShipping({...shipping, city: e.target.value})} placeholder="Bengaluru" /></div>
@@ -1016,8 +1395,8 @@ function App() {
                   </div>
                   <div>Thanks{shipping.name ? ", " + shipping.name.split(" ")[0] : ""}! Your order is confirmed.</div>
                   <div className="order-id">{orderId}</div>
-                  <p style={{color:"var(--ink-soft)", fontSize:13.5}}>A confirmation would normally be emailed to you. Since this is a demo, nothing was really charged or shipped.</p>
-                  <button className="btn ghost" onClick={() => downloadInvoice(orders.find(o => o.id === orderId))}>Download invoice</button>
+                  <p style={{color:"var(--ink-soft)", fontSize:13.5}}>{notificationStatusMessage || "Order placed successfully."}</p>
+                  <button className="btn ghost" onClick={() => downloadInvoice(orders.find(o => String(o.id) === orderId))}>Download invoice</button>
                 </div>
               )}
             </div>
@@ -1040,7 +1419,7 @@ function App() {
               {checkoutStep === "review" && (
                 <React.Fragment>
                   <button className="btn ghost" onClick={() => setCheckoutStep("payment")}>Back</button>
-                  <button className="btn accent block" onClick={placeOrder}>Place order · {formatINR(grandTotal)}</button>
+                  <button className="btn accent block" onClick={placeOrder} disabled={isPlacingOrder}>{isPlacingOrder ? "Placing order..." : `Place order · ${formatINR(grandTotal)}`}</button>
                 </React.Fragment>
               )}
               {checkoutStep === "done" && (
@@ -1070,9 +1449,7 @@ function App() {
             <div className="chat-body" ref={chatBodyRef}>
               {chatMessages.map((m, i) => (
                 <div key={i} className={"msg " + m.role}>
-                  {m.content || (chatLoading && i === chatMessages.length - 1 ? (
-                    <span className="typing-dots"><span></span><span></span><span></span></span>
-                  ) : "")}
+                  {m.content}
                 </div>
               ))}
             </div>
@@ -1092,11 +1469,11 @@ function App() {
                 onChange={e => setChatInput(e.target.value)}
                 onKeyDown={e => { if (e.key === "Enter") sendChat(chatInput); }}
               />
-              <button className="send-btn" disabled={chatSolved || chatLoading || !chatInput.trim()} onClick={() => sendChat(chatInput)}>
+              <button className="send-btn" disabled={chatSolved || !chatInput.trim()} onClick={() => sendChat(chatInput)}>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
               </button>
             </div>
-            <button className="chat-solved-btn" disabled={chatSolved || chatLoading} onClick={() => { setChatSolved(true); setChatMessages(m => [...m, { role: "assistant", content: "Glad I could help. This request is now marked as solved." }]); }}>
+            <button className="chat-solved-btn" disabled={chatSolved} onClick={() => { setChatSolved(true); setChatMessages(m => [...m, { role: "assistant", content: "Glad I could help. This request is now marked as solved." }]); }}>
               {chatSolved ? "Solved" : "Mark as solved"}
             </button>
           </div>

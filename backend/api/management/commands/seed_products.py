@@ -28,6 +28,18 @@ PRODUCTS = [
     ("Canvas Weekender Tote", "Accessories", 1099, "Heavy canvas, leather trim"),
     ("Luna Silver Hoop Earrings", "Accessories", 899, "925 sterling silver"),
     ("Woven Leather Belt", "Accessories", 999, "Hand-woven, brass buckle"),
+    ("Aster Porcelain Dinner Set", "Dinnerware", 3490, "A refined 8-piece dinner set with a soft cream glaze"),
+    ("Mira Stoneware Mug Duo", "Dinnerware", 1290, "Hand-thrown mugs with a gentle speckle glaze"),
+    ("Hearth Cast Iron Pan", "Cookware", 2590, "Pre-seasoned pan with an oven-safe finish"),
+    ("Moss Ceramic Platter", "Serveware", 1890, "Organic silhouette for serving and hosting"),
+    ("Oakwood Chopping Board", "Kitchen Essentials", 1490, "Solid oak board with a food-safe finish"),
+    ("Solon Tea Pitcher", "Kitchen Essentials", 2190, "Borosilicate glass pitcher with an easy-pour spout"),
+    ("Saffron Spice Jar Set", "Kitchen Essentials", 990, "Set of six spice jars with earthy labels"),
+    ("Cinder Glass Tumbler Set", "Serveware", 1690, "Four-piece highball tumbler collection"),
+    ("Juniper Linen Napkin Set", "Dining", 890, "Soft-weave linen napkins with an easy-care finish"),
+    ("Bramble Serving Tray", "Serveware", 1790, "Natural rattan serving tray with brass handles"),
+    ("Cove Ceramic Bowl Set", "Dinnerware", 1990, "Stackable bowl set with a hand-glazed finish"),
+    ("Ember Oil Pourer", "Kitchen Essentials", 690, "Oil pourer with a brass-tone spout and walnut base"),
 ]
 
 
